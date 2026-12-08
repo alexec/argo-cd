@@ -64,38 +64,36 @@ Result: pod 1 processes `c mod 2 = 0` (0, 2, 4). Pod 2 processes `c mod 3 = 1` (
 
 Code review: the only writes to `ClusterSharding.Replicas` and `getClusterShard` are in `NewClusterSharding` (`cache.go:40-58`). `UpdateShard` (`cache.go:308-316`) changes only `Shard`. `updateDistribution` (`cache.go:181-206`) uses the old `Replicas` and the old distribution function.
 
-Scratch Go test `TestScratchScaleKeepsOldReplicas` in `controller/sharding/zz_scratch_scale_test.go`. It runs the real `GetClusterSharding`, `GetOrUpdateShardFromConfigMap`, `UpdateShard`, `Init` and `IsManagedCluster` with a fake Kubernetes client, for a scale from 2 to 3 and from 3 to 2. The test fails if a cluster does not have exactly one owner.
+Go test `TestFV24520ScaleKeepsStartupReplicas` in `controller/sharding/fv_24520_scale_keeps_startup_replicas_test.go`. It runs the real `GetClusterSharding`, `GetOrUpdateShardFromConfigMap`, `UpdateShard`, `Init` and `IsManagedCluster` with a fake Kubernetes client, for a scale from 2 to 3 and from 3 to 2. The test fails if a cluster does not have exactly one owner.
 
-The test ran at commit 59b359e41 and failed, as the bug predicts. The test file was then deleted. Output (info log lines removed):
+Run `go test -tags fv ./controller/sharding/ -run TestFV24520ScaleKeepsStartupReplicas -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestScratchScaleKeepsOldReplicas
-=== RUN   TestScratchScaleKeepsOldReplicas/2-to-3
-    zz_scratch_scale_test.go:76: shard mapping ConfigMap: [{"ShardNumber":0,"ControllerName":"pod-0","HeartbeatTime":"2026-12-08T06:21:11Z"},{"ShardNumber":1,"ControllerName":"pod-1","HeartbeatTime":"2026-12-08T06:21:11Z"},{"ShardNumber":2,"ControllerName":"pod-2","HeartbeatTime":"2026-12-08T06:21:11Z"}]
-    zz_scratch_scale_test.go:84: pod-0: Shard=0 Replicas=2
-    zz_scratch_scale_test.go:84: pod-1: Shard=1 Replicas=2
-    zz_scratch_scale_test.go:84: pod-2: Shard=2 Replicas=3
-    zz_scratch_scale_test.go:95: cluster c0: processed by [pod-0]
-    zz_scratch_scale_test.go:95: cluster c1: processed by [pod-1 pod-2]
-    zz_scratch_scale_test.go:95: cluster c2: processed by [pod-0 pod-2]
-    zz_scratch_scale_test.go:95: cluster c3: processed by [pod-1]
-    zz_scratch_scale_test.go:95: cluster c4: processed by [pod-0 pod-2]
-    zz_scratch_scale_test.go:95: cluster c5: processed by [pod-1]
-    zz_scratch_scale_test.go:101: 3 of 6 clusters are not processed by exactly one controller
-=== RUN   TestScratchScaleKeepsOldReplicas/3-to-2
-    zz_scratch_scale_test.go:76: shard mapping ConfigMap: [{"ShardNumber":0,"ControllerName":"pod-1","HeartbeatTime":"2026-12-08T06:21:11Z"},{"ShardNumber":1,"ControllerName":"","HeartbeatTime":null}]
-    zz_scratch_scale_test.go:84: pod-0: Shard=0 Replicas=3
-    zz_scratch_scale_test.go:84: pod-1: Shard=0 Replicas=3
-    zz_scratch_scale_test.go:95: cluster c0: processed by [pod-0 pod-1]
-    zz_scratch_scale_test.go:95: cluster c1: processed by []
-    zz_scratch_scale_test.go:95: cluster c2: processed by []
-    zz_scratch_scale_test.go:95: cluster c3: processed by []
-    zz_scratch_scale_test.go:95: cluster c4: processed by []
-    zz_scratch_scale_test.go:95: cluster c5: processed by []
-    zz_scratch_scale_test.go:101: 6 of 6 clusters are not processed by exactly one controller
---- FAIL: TestScratchScaleKeepsOldReplicas (0.00s)
-    --- FAIL: TestScratchScaleKeepsOldReplicas/2-to-3 (0.00s)
-    --- FAIL: TestScratchScaleKeepsOldReplicas/3-to-2 (0.00s)
+=== RUN   TestFV24520ScaleKeepsStartupReplicas
+=== RUN   TestFV24520ScaleKeepsStartupReplicas/2-to-3
+    fv_24520_scale_keeps_startup_replicas_test.go:81: shard mapping ConfigMap: [{"ShardNumber":0,"ControllerName":"pod-0","HeartbeatTime":"2026-12-08T21:49:04Z"},{"ShardNumber":1,"ControllerName":"pod-1","HeartbeatTime":"2026-12-08T21:49:04Z"},{"ShardNumber":2,"ControllerName":"pod-2","HeartbeatTime":"2026-12-08T21:49:04Z"}]
+    fv_24520_scale_keeps_startup_replicas_test.go:89: pod-0: Shard=0 Replicas=2
+    fv_24520_scale_keeps_startup_replicas_test.go:89: pod-1: Shard=1 Replicas=2
+    fv_24520_scale_keeps_startup_replicas_test.go:89: pod-2: Shard=2 Replicas=3
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c0: processed by [pod-0]
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c1: processed by [pod-1 pod-2]
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c2: processed by [pod-0 pod-2]
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c3: processed by [pod-1]
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c4: processed by [pod-0 pod-2]
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c5: processed by [pod-1]
+    fv_24520_scale_keeps_startup_replicas_test.go:106: 3 of 6 clusters are not processed by exactly one controller
+=== RUN   TestFV24520ScaleKeepsStartupReplicas/3-to-2
+    fv_24520_scale_keeps_startup_replicas_test.go:81: shard mapping ConfigMap: [{"ShardNumber":0,"ControllerName":"pod-1","HeartbeatTime":"2026-12-08T21:49:04Z"},{"ShardNumber":1,"ControllerName":"","HeartbeatTime":null}]
+    fv_24520_scale_keeps_startup_replicas_test.go:89: pod-0: Shard=0 Replicas=3
+    fv_24520_scale_keeps_startup_replicas_test.go:89: pod-1: Shard=0 Replicas=3
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c0: processed by [pod-0 pod-1]
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c1: processed by []
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c2: processed by []
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c3: processed by []
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c4: processed by []
+    fv_24520_scale_keeps_startup_replicas_test.go:100: cluster c5: processed by []
+    fv_24520_scale_keeps_startup_replicas_test.go:106: 6 of 6 clusters are not processed by exactly one controller
+--- FAIL: TestFV24520ScaleKeepsStartupReplicas (0.01s)
 ```
 
 

@@ -46,13 +46,13 @@ The second case occurs in a real cluster. A StatefulSet with `spec.ordinals.star
 
 ## Confirmation
 
-A scratch Go test called the real `GetClusterSharding` at commit 59b359e41. The test file was then deleted.
+The Go test `TestFVStaticShardEqualToReplicas` in `controller/sharding/fv_31585_static_shard_equal_to_replicas_test.go` calls the real `GetClusterSharding`. Run `go test -tags fv ./controller/sharding/ -run TestFVStaticShardEqualToReplicas -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestGo2LeanStaticShardEqualToReplicas
-    zz_go2lean_scratch_test.go:58: replicas=3, host name ends in -3: shard=3
-    zz_go2lean_scratch_test.go:60: BUG: shard 3 does not exist (valid shards are 0..2)
---- FAIL: TestGo2LeanStaticShardEqualToReplicas (0.00s)
+=== RUN   TestFVStaticShardEqualToReplicas
+    fv_31585_static_shard_equal_to_replicas_test.go:31: replicas=3, host name ends in -3: shard=3
+    fv_31585_static_shard_equal_to_replicas_test.go:33: BUG: shard 3 does not exist (valid shards are 0..2)
+--- FAIL: TestFVStaticShardEqualToReplicas (0.00s)
 ```
 
 ## Impact

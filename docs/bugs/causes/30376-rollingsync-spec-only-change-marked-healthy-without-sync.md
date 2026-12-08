@@ -50,22 +50,21 @@ After state 6, each reconcile finds `revisionsChanged = false` (`progressive_syn
 
 Code reasoning: the steps above. The test file `applicationset/progressivesync/specchanged_regression_test.go:20-22` also says it: "a Synced+Healthy Application has its Waiting status immediately overwritten with Healthy, which masks the bug".
 
-Scratch Go test: `applicationset/progressivesync/zz_scratch_spec_change_test.go`. It calls `UpdateApplicationSetApplicationStatus` with a Synced and Healthy live Application and a new generated path. Then it writes the new spec to the live Application, sets it `OutOfSync`, and runs `UpdateApplicationSetApplicationStatus`, `getAppsToSync`, `UpdateApplicationSetApplicationStatusProgress` and `SyncDesiredApplications`. It fails if no sync is requested.
+Go test `TestFV30376SpecOnlyChangeIsNeverSynced` in `applicationset/progressivesync/fv_30376_spec_only_change_test.go`. It calls `UpdateApplicationSetApplicationStatus` with a Synced and Healthy live Application and a new generated path. Then it writes the new spec to the live Application, sets it `OutOfSync`, and runs `UpdateApplicationSetApplicationStatus`, `getAppsToSync`, `UpdateApplicationSetApplicationStatusProgress` and `SyncDesiredApplications`. It fails if no sync is requested.
 
-The test ran at commit 59b359e41 and failed, as the bug predicts. The test file was then deleted. Output (info log lines removed):
+Run `go test -tags fv ./applicationset/progressivesync/ -run TestFV30376SpecOnlyChangeIsNeverSynced -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestScratchSpecOnlyChangeIsNeverSynced
-    zz_scratch_spec_change_test.go:32: reconcile N:   status=Healthy message="Application resource has synced, updating status to Healthy"
-    zz_scratch_spec_change_test.go:43: reconcile N+1: status=Healthy message="Application resource has synced, updating status to Healthy"
-    zz_scratch_spec_change_test.go:52: after progress: status=Healthy, operation requested=false
-    zz_scratch_spec_change_test.go:54: 
-        	Error Trace:	/Users/alexcollins/argo-cd/applicationset/progressivesync/zz_scratch_spec_change_test.go:54
+=== RUN   TestFV30376SpecOnlyChangeIsNeverSynced
+    fv_30376_spec_only_change_test.go:37: reconcile N:   status=Healthy message="Application resource has synced, updating status to Healthy"
+    fv_30376_spec_only_change_test.go:48: reconcile N+1: status=Healthy message="Application resource has synced, updating status to Healthy"
+    fv_30376_spec_only_change_test.go:57: after progress: status=Healthy, operation requested=false
+    fv_30376_spec_only_change_test.go:59:
+        	Error Trace:	applicationset/progressivesync/fv_30376_spec_only_change_test.go:59
         	Error:      	Expected value not to be nil.
-        	Test:       	TestScratchSpecOnlyChangeIsNeverSynced
+        	Test:       	TestFV30376SpecOnlyChangeIsNeverSynced
         	Messages:   	BUG: the Application is OutOfSync with the new spec, the ApplicationSet records it Healthy, and no sync is requested
---- FAIL: TestScratchSpecOnlyChangeIsNeverSynced (0.00s)
-FAIL
+--- FAIL: TestFV30376SpecOnlyChangeIsNeverSynced (0.41s)
 ```
 
 

@@ -45,29 +45,17 @@ h✝ : 1 ≤ updateCount.toInt
 
 ## Confirmation
 
-A scratch Go test called the real `UpdateApplicationSetApplicationStatusProgress` at commit 59b359e41. The test file was then deleted.
+The Go test `TestFVInvalidMaxUpdateIsIgnored` in `applicationset/progressivesync/fv_31585_invalid_maxupdate_test.go` calls the real `UpdateApplicationSetApplicationStatusProgress`. Run `go test -tags fv ./applicationset/progressivesync/ -run TestFVInvalidMaxUpdateIsIgnored -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestGo2LeanInvalidMaxUpdateIsIgnored
-WARN a1: AppSet has a invalid maxUpdate value '2', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-WARN a2: AppSet has a invalid maxUpdate value '2', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-WARN a3: AppSet has a invalid maxUpdate value '2', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-WARN a4: AppSet has a invalid maxUpdate value '2', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-    zz_go2lean_scratch_test.go:41: maxUpdate="2": 1 of 4 Waiting applications moved to Pending; validation issues: [{StepIndex:0 MaxUpdate:2 Error:invalid value for IntOrString: invalid type: string is not a percentage}]
-    zz_go2lean_scratch_test.go:43: maxUpdate="2": BUG: the log says the invalid value is ignored, but only 1 of 4 applications can update
-WARN a1: AppSet has a invalid maxUpdate value 'abc', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-WARN a2: AppSet has a invalid maxUpdate value 'abc', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-WARN a3: AppSet has a invalid maxUpdate value 'abc', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-WARN a4: AppSet has a invalid maxUpdate value 'abc', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid type: string is not a percentage
-    zz_go2lean_scratch_test.go:41: maxUpdate="abc": 1 of 4 Waiting applications moved to Pending; validation issues: [{StepIndex:0 MaxUpdate:abc Error:invalid value for IntOrString: invalid type: string is not a percentage}]
-    zz_go2lean_scratch_test.go:43: maxUpdate="abc": BUG: the log says the invalid value is ignored, but only 1 of 4 applications can update
-WARN a1: AppSet has a invalid maxUpdate value '0.5%', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid value \"0.5%\": strconv.Atoi: parsing \"0.5\": invalid syntax
-WARN a2: AppSet has a invalid maxUpdate value '0.5%', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid value \"0.5%\": strconv.Atoi: parsing \"0.5\": invalid syntax
-WARN a3: AppSet has a invalid maxUpdate value '0.5%', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid value \"0.5%\": strconv.Atoi: parsing \"0.5\": invalid syntax
-WARN a4: AppSet has a invalid maxUpdate value '0.5%', ignoring maxUpdate logic for this step: invalid value for IntOrString: invalid value \"0.5%\": strconv.Atoi: parsing \"0.5\": invalid syntax
-    zz_go2lean_scratch_test.go:41: maxUpdate="0.5%": 1 of 4 Waiting applications moved to Pending; validation issues: [{StepIndex:0 MaxUpdate:0.5% Error:invalid value for IntOrString: invalid value "0.5%": strconv.Atoi: parsing "0.5": invalid syntax}]
-    zz_go2lean_scratch_test.go:43: maxUpdate="0.5%": BUG: the log says the invalid value is ignored, but only 1 of 4 applications can update
---- FAIL: TestGo2LeanInvalidMaxUpdateIsIgnored (0.04s)
+=== RUN   TestFVInvalidMaxUpdateIsIgnored
+    fv_31585_invalid_maxupdate_test.go:46: maxUpdate="2": 1 of 4 Waiting applications moved to Pending; validation issues: [{StepIndex:0 MaxUpdate:2 Error:invalid value for IntOrString: invalid type: string is not a percentage}]
+    fv_31585_invalid_maxupdate_test.go:48: maxUpdate="2": BUG: the log says the invalid value is ignored, but only 1 of 4 applications can update
+    fv_31585_invalid_maxupdate_test.go:46: maxUpdate="abc": 1 of 4 Waiting applications moved to Pending; validation issues: [{StepIndex:0 MaxUpdate:abc Error:invalid value for IntOrString: invalid type: string is not a percentage}]
+    fv_31585_invalid_maxupdate_test.go:48: maxUpdate="abc": BUG: the log says the invalid value is ignored, but only 1 of 4 applications can update
+    fv_31585_invalid_maxupdate_test.go:46: maxUpdate="0.5%": 1 of 4 Waiting applications moved to Pending; validation issues: [{StepIndex:0 MaxUpdate:0.5% Error:invalid value for IntOrString: invalid value "0.5%": strconv.Atoi: parsing "0.5": invalid syntax}]
+    fv_31585_invalid_maxupdate_test.go:48: maxUpdate="0.5%": BUG: the log says the invalid value is ignored, but only 1 of 4 applications can update
+--- FAIL: TestFVInvalidMaxUpdateIsIgnored (0.03s)
 ```
 
 ## Impact

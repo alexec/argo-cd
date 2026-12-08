@@ -57,22 +57,21 @@ The application controller then runs a second sync. The operation can also compl
 
 Code reasoning: the steps above. `applicationSetInfo` is a value of type `argov1alpha1.ApplicationSet`. `PerformProgressiveSyncs` takes `appset argov1alpha1.ApplicationSet` (`progressive_sync.go:117`), so its writes to `appset.Status` do not change `applicationSetInfo`.
 
-Scratch Go test: `applicationset/controllers/zz_scratch_stale_snapshot_test.go`. It runs `Reconcile` once to create the Application. Then it sets the ApplicationSet status to `Pending` at t0, and the Application to Synced and Healthy with a Succeeded operation that started at t0+10s, `reconciledAt` t0+20s, and no `operation`. Then it runs `Reconcile` again. It fails if the status is `Progressing` and the Application has an operation.
+Go test `TestFV21502StaleSnapshotRequestsSecondSync` in `applicationset/controllers/fv_21502_stale_snapshot_test.go`. It runs `Reconcile` once to create the Application. Then it sets the ApplicationSet status to `Pending` at t0, and the Application to Synced and Healthy with a Succeeded operation that started at t0+10s, `reconciledAt` t0+20s, and no `operation`. Then it runs `Reconcile` again. It fails if the status is `Progressing` and the Application has an operation.
 
-The test ran at commit 59b359e41 and failed, as the bug predicts. The test file was then deleted. Output (info log lines removed):
+Run `go test -tags fv ./applicationset/controllers/ -run TestFV21502StaleSnapshotRequestsSecondSync -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestScratchStaleSnapshotRequestsSecondSync
-    zz_scratch_stale_snapshot_test.go:129: ApplicationSet status after reconcile 2: Progressing (Application resource completed a sync successfully, updating status from Pending to Progressing)
-    zz_scratch_stale_snapshot_test.go:130: Application.operation after reconcile 2: true
-    zz_scratch_stale_snapshot_test.go:132: operation: initiatedBy=applicationset-controller revision="abc"
-    zz_scratch_stale_snapshot_test.go:135: 
-        	Error Trace:	/Users/alexcollins/argo-cd/applicationset/controllers/zz_scratch_stale_snapshot_test.go:135
-        	Error:      	Expected nil, but got: &v1alpha1.Operation{Sync:(*v1alpha1.SyncOperation)(0x6b31cc228c60), InitiatedBy:v1alpha1.OperationInitiator{Username:"applicationset-controller", Automated:true}, Info:[]*v1alpha1.Info{(*v1alpha1.Info)(0x6b31cdce0700)}, Retry:v1alpha1.RetryStrategy{Limit:5, Backoff:(*v1alpha1.Backoff)(nil), Refresh:false}}
-        	Test:       	TestScratchStaleSnapshotRequestsSecondSync
+=== RUN   TestFV21502StaleSnapshotRequestsSecondSync
+    fv_21502_stale_snapshot_test.go:134: ApplicationSet status after reconcile 2: Progressing (Application resource completed a sync successfully, updating status from Pending to Progressing)
+    fv_21502_stale_snapshot_test.go:135: Application.operation after reconcile 2: true
+    fv_21502_stale_snapshot_test.go:137: operation: initiatedBy=applicationset-controller revision="abc"
+    fv_21502_stale_snapshot_test.go:140:
+        	Error Trace:	applicationset/controllers/fv_21502_stale_snapshot_test.go:140
+        	Error:      	Expected nil, but got: &v1alpha1.Operation{Sync:(*v1alpha1.SyncOperation)(0xa2194d2d3f0), InitiatedBy:v1alpha1.OperationInitiator{Username:"applicationset-controller", Automated:true}, Info:[]*v1alpha1.Info{(*v1alpha1.Info)(0xa2194d0a180)}, Retry:v1alpha1.RetryStrategy{Limit:5, Backoff:(*v1alpha1.Backoff)(nil), Refresh:false}}
+        	Test:       	TestFV21502StaleSnapshotRequestsSecondSync
         	Messages:   	BUG: a second sync was requested for an Application whose status is now Progressing
---- FAIL: TestScratchStaleSnapshotRequestsSecondSync (0.24s)
-FAIL
+--- FAIL: TestFV21502StaleSnapshotRequestsSecondSync (0.44s)
 ```
 
 
@@ -87,5 +86,5 @@ Each RollingSync step can sync an Application two times. The second sync runs al
 ## How to reproduce
 
 1. Run the model: `hack/tla/check.sh docs/bugs/models/tla/rollingsync/SyncAfterPending.cfg`. Expect `Invariant NoSyncUnlessPending is violated`.
-2. Run the scratch Go test above.
+2. Run the Go test above: `go test -tags fv ./applicationset/controllers/ -run TestFV21502StaleSnapshotRequestsSecondSync -v`.
 3. In a cluster: RollingSync with one step and a fast sync (a ConfigMap). Push a commit. The Application history shows two syncs of the same revision by `applicationset-controller`.

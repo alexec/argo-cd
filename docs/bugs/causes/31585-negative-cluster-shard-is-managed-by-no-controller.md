@@ -44,21 +44,21 @@ All the other conditions are proved. For the hash path of `legacyShard` (`int32(
 
 ## Confirmation
 
-A scratch Go test called the real distribution functions and the real `ClusterSharding` cache at commit 59b359e41. The test file was then deleted.
+The Go test `TestFVNegativeClusterShard` in `controller/sharding/fv_31585_negative_cluster_shard_test.go` calls the real distribution functions and the real `ClusterSharding` cache. Run `go test -tags fv ./controller/sharding/ -run TestFVNegativeClusterShard -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestGo2LeanNegativeManualShard
-    zz_go2lean_scratch_test.go:75: legacy: replicas=2, cluster shard=-1: assigned shard -1
-    zz_go2lean_scratch_test.go:77: BUG: legacy: cluster with shard -1 is assigned to shard -1, which no controller processes
-    zz_go2lean_scratch_test.go:75: round-robin: replicas=2, cluster shard=-1: assigned shard -1
-    zz_go2lean_scratch_test.go:77: BUG: round-robin: cluster with shard -1 is assigned to shard -1, which no controller processes
-    zz_go2lean_scratch_test.go:75: consistent: replicas=2, cluster shard=-1: assigned shard -1
-    zz_go2lean_scratch_test.go:77: BUG: consistent: cluster with shard -1 is assigned to shard -1, which no controller processes
---- FAIL: TestGo2LeanNegativeManualShard (0.00s)
-=== RUN   TestGo2LeanNegativeManualShardCache
-    zz_go2lean_scratch_test.go:93: replicas=2, cluster shard=-1: managed by shards []
-    zz_go2lean_scratch_test.go:95: BUG: a cluster with shard -1 is managed by 0 controllers, not 1
---- FAIL: TestGo2LeanNegativeManualShardCache (0.00s)
+=== RUN   TestFVNegativeClusterShard
+=== RUN   TestFVNegativeClusterShard/DistributionFunction
+    fv_31585_negative_cluster_shard_test.go:29: legacy: replicas=2, cluster shard=-1: assigned shard -1
+    fv_31585_negative_cluster_shard_test.go:31: BUG: legacy: cluster with shard -1 is assigned to shard -1, which no controller processes
+    fv_31585_negative_cluster_shard_test.go:29: round-robin: replicas=2, cluster shard=-1: assigned shard -1
+    fv_31585_negative_cluster_shard_test.go:31: BUG: round-robin: cluster with shard -1 is assigned to shard -1, which no controller processes
+    fv_31585_negative_cluster_shard_test.go:29: consistent: replicas=2, cluster shard=-1: assigned shard -1
+    fv_31585_negative_cluster_shard_test.go:31: BUG: consistent: cluster with shard -1 is assigned to shard -1, which no controller processes
+=== RUN   TestFVNegativeClusterShard/ClusterSharding
+    fv_31585_negative_cluster_shard_test.go:46: replicas=2, cluster shard=-1: managed by shards []
+    fv_31585_negative_cluster_shard_test.go:48: BUG: a cluster with shard -1 is managed by 0 controllers, not 1
+--- FAIL: TestFVNegativeClusterShard (0.00s)
 ```
 
 ## Impact

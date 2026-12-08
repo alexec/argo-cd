@@ -34,7 +34,7 @@ TLA+ model `docs/bugs/models/tla/sharding/ShardingDynamic.tla`, config `Sharding
 | 3 | `Scale(2)` | a person sets `spec.replicas` to 2 | |
 | 4 | `Start(2)` | `GetClusterSharding` reads 2; `sharding.go:371-373` replaces the 3 entries with 2 empty entries; `sharding.go:404-416` takes entry 0 | pod 2: shard 0; pod 1: still shard 0 |
 
-In state 4, pods 1 and 2 both have shard 0. In the model, the pod that does the replacement is a new pod. The scratch test below shows the same result with three pods that already run, which is the usual scale down:
+In state 4, pods 1 and 2 both have shard 0. In the model, the pod that does the replacement is a new pod. The Go test below shows the same result with three pods that already run, which is the usual scale down:
 
 1. Pods 0, 1 and 2 have shards 0, 1 and 2.
 2. A person sets `spec.replicas` to 2. The ReplicaSet deletes pod 2.
@@ -47,20 +47,19 @@ Between steps 3 and 4, pods 0 and 1 both process the clusters of shard 0. Also, 
 
 Code review of `sharding.go:357-418` as above.
 
-Scratch Go test `TestScratchScaleDownResetGivesOneShardToTwoPods` in `controller/sharding/zz_scratch_scale_test.go`. It starts three pods with the real `GetClusterSharding`, then runs the heartbeat of pod 1 with `replicas` = 2 and `UpdateShard`. It fails if pod 0 and pod 1 have the same shard.
+Go test `TestFVScaleDownGivesOneShardToTwoControllers` in `controller/sharding/fv_31585_scale_down_gives_one_shard_to_two_controllers_test.go`. It starts three pods with the real `GetClusterSharding`, then runs the heartbeat of pod 1 with `replicas` = 2 and `UpdateShard`. It fails if pod 0 and pod 1 have the same shard.
 
-The test ran at commit 59b359e41 and failed, as the bug predicts. The test file was then deleted. Output (info log lines removed):
+Run `go test -tags fv ./controller/sharding/ -run TestFVScaleDownGivesOneShardToTwoControllers -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestScratchScaleDownResetGivesOneShardToTwoPods
-    zz_scratch_scale_test.go:126: pod-0 starts with Shard=0
-    zz_scratch_scale_test.go:126: pod-1 starts with Shard=1
-    zz_scratch_scale_test.go:126: pod-2 starts with Shard=2
-    zz_scratch_scale_test.go:136: shard mapping ConfigMap: [{"ShardNumber":0,"ControllerName":"pod-1","HeartbeatTime":"2026-12-08T06:21:11Z"},{"ShardNumber":1,"ControllerName":"","HeartbeatTime":null}]
-    zz_scratch_scale_test.go:138: pod-0: Shard=0, pod-1: Shard=0
-    zz_scratch_scale_test.go:140: pod-0 and pod-1 both process shard 0 until the next heartbeat of pod-0
---- FAIL: TestScratchScaleDownResetGivesOneShardToTwoPods (0.00s)
-FAIL
+=== RUN   TestFVScaleDownGivesOneShardToTwoControllers
+    fv_31585_scale_down_gives_one_shard_to_two_controllers_test.go:41: pod-0 starts with Shard=0
+    fv_31585_scale_down_gives_one_shard_to_two_controllers_test.go:41: pod-1 starts with Shard=1
+    fv_31585_scale_down_gives_one_shard_to_two_controllers_test.go:41: pod-2 starts with Shard=2
+    fv_31585_scale_down_gives_one_shard_to_two_controllers_test.go:51: shard mapping ConfigMap: [{"ShardNumber":0,"ControllerName":"pod-1","HeartbeatTime":"2026-12-08T21:49:04Z"},{"ShardNumber":1,"ControllerName":"","HeartbeatTime":null}]
+    fv_31585_scale_down_gives_one_shard_to_two_controllers_test.go:53: pod-0: Shard=0, pod-1: Shard=0
+    fv_31585_scale_down_gives_one_shard_to_two_controllers_test.go:55: pod-0 and pod-1 both process shard 0 until the next heartbeat of pod-0
+--- FAIL: TestFVScaleDownGivesOneShardToTwoControllers (0.00s)
 ```
 
 

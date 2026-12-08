@@ -47,16 +47,17 @@ h✝ : ¬(shard.toInt = -1 ∨ replicas.toInt < shard.toInt)
 
 ## Confirmation
 
-A scratch Go test called the real functions at commit 59b359e41. The test file was then deleted.
+The Go test `TestFVShardMappingConfigMapPanics` in `controller/sharding/fv_31585_shard_mapping_configmap_panics_test.go` calls the real functions. Run `go test -tags fv ./controller/sharding/ -run TestFVShardMappingConfigMapPanics -v`. At commit 59b359e41 the test fails, as the bug predicts. Output (info log lines removed):
 
 ```text
-=== RUN   TestGo2LeanGenerateDefaultShardMappingCMPanics
-    zz_go2lean_scratch_test.go:21: BUG: replicas=3 shard=3: panic: runtime error: index out of range [3] with length 3
-    zz_go2lean_scratch_test.go:21: BUG: replicas=3 shard=-2: panic: runtime error: index out of range [-2]
---- FAIL: TestGo2LeanGenerateDefaultShardMappingCMPanics (0.00s)
-=== RUN   TestGo2LeanGetOrUpdateShardFromConfigMapPanics
-    zz_go2lean_scratch_test.go:38: BUG: GetOrUpdateShardFromConfigMap(replicas=3, shard=3): panic: runtime error: index out of range [3] with length 3
---- FAIL: TestGo2LeanGetOrUpdateShardFromConfigMapPanics (0.00s)
+=== RUN   TestFVShardMappingConfigMapPanics
+=== RUN   TestFVShardMappingConfigMapPanics/generateDefaultShardMappingCM
+    fv_31585_shard_mapping_configmap_panics_test.go:24: BUG: replicas=3 shard=3: panic: runtime error: index out of range [3] with length 3
+=== RUN   TestFVShardMappingConfigMapPanics/generateDefaultShardMappingCM#01
+    fv_31585_shard_mapping_configmap_panics_test.go:24: BUG: replicas=3 shard=-2: panic: runtime error: index out of range [-2]
+=== RUN   TestFVShardMappingConfigMapPanics/GetOrUpdateShardFromConfigMap
+    fv_31585_shard_mapping_configmap_panics_test.go:40: BUG: GetOrUpdateShardFromConfigMap(replicas=3, shard=3): panic: runtime error: index out of range [3] with length 3
+--- FAIL: TestFVShardMappingConfigMapPanics (0.00s)
 ```
 
 ## Impact
