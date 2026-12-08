@@ -498,6 +498,14 @@ ifneq ($(if $(TEST_MODULE),,ALL)$(filter-out github.com/argoproj/argo-cd/gitops-
 	fi
 endif
 
+# Check the formal verification models in docs/bugs/models: TLC on each TLA+
+# config, and go2lean on each go2lean model. Each config and each contract
+# declares its expected result. See docs/bugs/models/README.md.
+.PHONY: fv
+fv:
+	./hack/tla/check.sh
+	./hack/go2lean/check.sh
+
 # Run gitops-engine unit tests
 .PHONY: test-gitops-engine
 test-gitops-engine:

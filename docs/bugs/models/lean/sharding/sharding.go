@@ -43,6 +43,7 @@ func getDefaultShardMappingData(replicas int) []shardApplicationControllerMappin
 //lean:requires replicas > 1 && replicas <= 2147483647
 //lean:requires shard >= -2147483647 && shard <= 2147483647 && shard != -1
 //lean:ensures 0 <= result && result < replicas
+//fv:expect-fail docs/bugs/causes/31585-shard-mapping-configmap-panics-when-shard-equals-replicas.md
 func generateDefaultShardMappingCM(replicas, shard int) int {
 	shardMappingData := getDefaultShardMappingData(replicas)
 
@@ -65,6 +66,7 @@ func generateDefaultShardMappingCM(replicas, shard int) int {
 //lean:requires shardNumber >= -2147483647 && shardNumber <= 2147483647
 //lean:requires inferred >= 0 && inferred <= 2147483647
 //lean:ensures 0 <= result && result < replicasCount
+//fv:expect-fail docs/bugs/causes/31585-static-shard-equal-to-replica-count-is-kept.md
 func staticShard(replicasCount, shardNumber, inferred int) int {
 	if shardNumber < 0 {
 		shardNumber = inferred
@@ -88,6 +90,7 @@ func staticShard(replicasCount, shardNumber, inferred int) int {
 //lean:requires replicas > 0 && replicas <= 2147483647
 //lean:requires hash >= 0 && hash <= 4294967295
 //lean:ensures 0 <= result && result < replicas
+//fv:expect-fail docs/bugs/causes/31585-negative-cluster-shard-is-managed-by-no-controller.md
 func legacyShard(replicas int, isNil bool, hasShard bool, shard int64, emptyID bool, hash uint32) int {
 	if replicas == 0 {
 		return -1
@@ -111,9 +114,87 @@ func legacyShard(replicas int, isNil bool, hasShard bool, shard int64, emptyID b
 //lean:requires replicas > 0
 //lean:requires clusterIndex >= 0
 //lean:ensures 0 <= result && result < replicas
+//fv:expect-fail docs/bugs/causes/31585-negative-cluster-shard-is-managed-by-no-controller.md
 func roundRobinShard(replicas int, hasShard bool, shard int64, clusterIndex int) int {
 	if replicas > 0 {
 		if hasShard && int(shard) < replicas {
+			return int(shard)
+		}
+		s := clusterIndex % replicas
+		return s
+	}
+	return -1
+}
+
+// generateDefaultShardMappingCMFixed is generateDefaultShardMappingCM with a
+// possible fix: a shard that is not valid (less than 0, or not less than
+// replicas) becomes 0. It has the same contract, which go2lean proves.
+//
+//lean:requires replicas > 1 && replicas <= 2147483647
+//lean:requires shard >= -2147483647 && shard <= 2147483647 && shard != -1
+//lean:ensures 0 <= result && result < replicas
+func generateDefaultShardMappingCMFixed(replicas, shard int) int {
+	shardMappingData := getDefaultShardMappingData(replicas)
+
+	if shard < 0 || shard >= replicas {
+		shard = 0
+	}
+	shardMappingData[shard].ControllerName = true
+	return shard
+}
+
+// staticShardFixed is staticShard with a possible fix: a shard that is not
+// less than replicasCount becomes 0. It has the same contract, which
+// go2lean proves.
+//
+//lean:requires replicasCount > 1 && replicasCount <= 2147483647
+//lean:requires shardNumber >= -2147483647 && shardNumber <= 2147483647
+//lean:requires inferred >= 0 && inferred <= 2147483647
+//lean:ensures 0 <= result && result < replicasCount
+func staticShardFixed(replicasCount, shardNumber, inferred int) int {
+	if shardNumber < 0 {
+		shardNumber = inferred
+	}
+	if shardNumber >= replicasCount {
+		shardNumber = 0
+	}
+	return shardNumber
+}
+
+// legacyShardFixed is legacyShard with a possible fix: a manual shard is
+// used only if it is not negative. It has the same contract, which go2lean
+// proves.
+//
+//lean:requires replicas > 0 && replicas <= 2147483647
+//lean:requires hash >= 0 && hash <= 4294967295
+//lean:ensures 0 <= result && result < replicas
+func legacyShardFixed(replicas int, isNil bool, hasShard bool, shard int64, emptyID bool, hash uint32) int {
+	if replicas == 0 {
+		return -1
+	}
+	if isNil {
+		return 0
+	}
+	if hasShard && shard >= 0 && int(shard) < replicas {
+		return int(shard)
+	}
+	if emptyID {
+		return 0
+	}
+	s := int32(hash % uint32(replicas))
+	return int(s)
+}
+
+// roundRobinShardFixed is roundRobinShard with a possible fix: a manual
+// shard is used only if it is not negative. It has the same contract, which
+// go2lean proves.
+//
+//lean:requires replicas > 0
+//lean:requires clusterIndex >= 0
+//lean:ensures 0 <= result && result < replicas
+func roundRobinShardFixed(replicas int, hasShard bool, shard int64, clusterIndex int) int {
+	if replicas > 0 {
+		if hasShard && shard >= 0 && int(shard) < replicas {
 			return int(shard)
 		}
 		s := clusterIndex % replicas

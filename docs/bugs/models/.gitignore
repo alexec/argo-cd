@@ -1,0 +1,8 @@
+# Lake builds go2lean and the models here.
+.lake/
+# TLC writes its state and trace files here when it runs in this folder.
+# hack/tla/run.sh writes them to a temporary folder instead.
+states/
+*_TTrace_*.tla
+*_TTrace_*.bin
+*.st
