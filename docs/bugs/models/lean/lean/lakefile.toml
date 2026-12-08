@@ -1,0 +1,15 @@
+name = "verify"
+defaultTargets = ["Verify"]
+
+[leanOptions]
+autoImplicit = false
+# Std.WP, vcgen and the loop invariant syntax are experimental in Lean 4.36.
+experimental.vcgen = true
+experimental.intrinsic = true
+
+[[require]]
+name = "go2lean"
+path = "/Users/alexcollins/go2lean/lean"
+
+[[lean_lib]]
+name = "Verify"
