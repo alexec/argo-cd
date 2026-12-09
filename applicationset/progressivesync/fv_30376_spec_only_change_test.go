@@ -50,7 +50,7 @@ func TestFV30376SpecOnlyChangeIsNeverSynced(t *testing.T) {
 
 	steps, _, _ := buildAppDependencyList(logCtx, appSet, []argov1alpha1.Application{desired})
 	toSync := getAppsToSync(appSet, steps, []argov1alpha1.Application{live})
-	st, err = m.UpdateApplicationSetApplicationStatusProgress(t.Context(), logCtx, &appSet, toSync, stepMap)
+	st, err = m.UpdateApplicationSetApplicationStatusProgress(t.Context(), logCtx, &appSet, toSync, stepMap, []argov1alpha1.Application{live})
 	require.NoError(t, err)
 	appSet.Status.ApplicationStatus = st
 	out := m.SyncDesiredApplications(logCtx, &appSet, toSync, []argov1alpha1.Application{desired})

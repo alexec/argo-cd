@@ -33,7 +33,7 @@ func TestFVInvalidMaxUpdateIsIgnored(t *testing.T) {
 		}
 		m := regressionManager(t, &appSet)
 		m.validationIssues = &ValidationIssues{}
-		st, err := m.UpdateApplicationSetApplicationStatusProgress(t.Context(), log.NewEntry(log.New()), &appSet, toSync, stepMap)
+		st, err := m.UpdateApplicationSetApplicationStatusProgress(t.Context(), log.NewEntry(log.New()), &appSet, toSync, stepMap, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
