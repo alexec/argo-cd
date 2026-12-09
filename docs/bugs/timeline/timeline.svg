@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="1066" viewBox="0 0 940 1066" font-family="-apple-system, Helvetica, Arial, sans-serif" role="img" aria-label="Timeline of the formal verification work">
+<rect width="940" height="1066" fill="#ffffff"/>
+<text x="24" y="32" font-size="18" font-weight="600" fill="#191919">Formal verification of Argo CD: timeline</text>
+<text x="24" y="52" font-size="12" fill="#666666">Times are US Pacific. 13 new bugs, 27 of 28 reported bugs explained.</text>
+<line x1="112" y1="116" x2="112" y2="1038" stroke="#e5e5e5" stroke-width="2"/>
+<circle cx="30" cy="70" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="42" y="74" font-size="12" fill="#191919">Milestone</text>
+<polygon points="123,63 130,70 123,77 116,70" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="135" y="74" font-size="12" fill="#191919">New bugs found</text>
+<rect x="246" y="65" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="263" y="74" font-size="12" fill="#191919">Causes of reported bugs</text>
+<polygon points="442,63 449,76 435,76" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="454" y="74" font-size="12" fill="#191919">On GitHub</text>
+<text x="24" y="108" font-size="13" font-weight="600" fill="#191919">Mon 7 Dec</text>
+<line x1="24" y1="114" x2="916" y2="114" stroke="#e5e5e5" stroke-width="1"/>
+<text x="92" y="142" font-size="12" fill="#666666" text-anchor="end">20:45</text>
+<circle cx="112" cy="138" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="142" font-size="13" fill="#191919">Read the article. No earlier Argo CD issue about TLA+ or Lean.<title>20:45 Mon 7 Dec: Milestone: Read the article. No earlier Argo CD issue about TLA+ or Lean.</title></text>
+<text x="92" y="172" font-size="12" fill="#666666" text-anchor="end">20:51</text>
+<circle cx="112" cy="168" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="172" font-size="13" fill="#191919">Round 1 starts: 2 TLA+ agents and 1 go2lean agent<title>20:51 Mon 7 Dec: Milestone: Round 1 starts: 2 TLA+ agents and 1 go2lean agent</title></text>
+<text x="92" y="202" font-size="12" fill="#666666" text-anchor="end">21:28</text>
+<polygon points="112,191 119,198 112,205 105,198" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="202" font-size="13" fill="#191919">5 new bugs in sharding and RollingSync<tspan fill="#666666" font-size="12">  ·  TLA+ 1, go2lean 4</tspan><title>21:28 Mon 7 Dec: New bugs found: 5 new bugs in sharding and RollingSync</title></text>
+<text x="92" y="232" font-size="12" fill="#666666" text-anchor="end">21:28</text>
+<rect x="107" y="223" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="232" font-size="13" fill="#191919">3 reported bugs explained: #24520, #30376, #21502<tspan fill="#666666" font-size="12">  ·  TLA+</tspan><title>21:28 Mon 7 Dec: Causes of reported bugs: 3 reported bugs explained: #24520, #30376, #21502</title></text>
+<text x="92" y="262" font-size="12" fill="#666666" text-anchor="end">22:21</text>
+<circle cx="112" cy="258" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="262" font-size="13" fill="#191919">Go tests confirm all 8 round 1 bugs<title>22:21 Mon 7 Dec: Milestone: Go tests confirm all 8 round 1 bugs</title></text>
+<text x="24" y="288" font-size="13" font-weight="600" fill="#191919">Tue 8 Dec</text>
+<line x1="24" y1="294" x2="916" y2="294" stroke="#e5e5e5" stroke-width="1"/>
+<text x="92" y="322" font-size="12" fill="#666666" text-anchor="end">09:21</text>
+<polygon points="112,311 119,324 105,324" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="322" font-size="13" fill="#191919">#31585 opened with the 8 bugs<title>09:21 Tue 8 Dec: On GitHub: #31585 opened with the 8 bugs</title></text>
+<text x="92" y="352" font-size="12" fill="#666666" text-anchor="end">10:05</text>
+<polygon points="112,341 119,354 105,354" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="352" font-size="13" fill="#191919">crenshaw-dev opens #31587: try the cluster cache<tspan fill="#666666" font-size="12">  ·  maintainer</tspan><title>10:05 Tue 8 Dec: On GitHub: crenshaw-dev opens #31587: try the cluster cache</title></text>
+<text x="92" y="382" font-size="12" fill="#666666" text-anchor="end">10:32</text>
+<polygon points="112,371 119,384 105,384" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="382" font-size="13" fill="#191919">Plan posted on #31587<title>10:32 Tue 8 Dec: On GitHub: Plan posted on #31587</title></text>
+<text x="92" y="412" font-size="12" fill="#666666" text-anchor="end">10:40</text>
+<circle cx="112" cy="408" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="412" font-size="13" fill="#191919">#31585 tracks 31 open bugs, ordered by thumbs-up<title>10:40 Tue 8 Dec: Milestone: #31585 tracks 31 open bugs, ordered by thumbs-up</title></text>
+<text x="92" y="442" font-size="12" fill="#666666" text-anchor="end">10:53</text>
+<circle cx="112" cy="438" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="442" font-size="13" fill="#191919">#31596: build the shared starting branch<title>10:53 Tue 8 Dec: Milestone: #31596: build the shared starting branch</title></text>
+<text x="92" y="472" font-size="12" fill="#666666" text-anchor="end">13:56</text>
+<circle cx="112" cy="468" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="472" font-size="13" fill="#191919">Starting branch passes on Linux and macOS<tspan fill="#666666" font-size="12">  ·  make fv, 8 Go tests</tspan><title>13:56 Tue 8 Dec: Milestone: Starting branch passes on Linux and macOS</title></text>
+<text x="92" y="502" font-size="12" fill="#666666" text-anchor="end">15:21</text>
+<circle cx="112" cy="498" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="502" font-size="13" fill="#191919">4 TLA+ groups start on machine-68<title>15:21 Tue 8 Dec: Milestone: 4 TLA+ groups start on machine-68</title></text>
+<text x="92" y="532" font-size="12" fill="#666666" text-anchor="end">15:49</text>
+<rect x="107" y="523" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="532" font-size="13" fill="#191919">Helm in parallel: 4 causes, 1 partial<tspan fill="#666666" font-size="12">  ·  #8008 #5107 #19201 #18122 #11564</tspan><title>15:49 Tue 8 Dec: Causes of reported bugs: Helm in parallel: 4 causes, 1 partial</title></text>
+<text x="92" y="562" font-size="12" fill="#666666" text-anchor="end">15:49</text>
+<polygon points="112,551 119,558 112,565 105,558" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="562" font-size="13" fill="#191919">1 new bug: ExtractChart leaks a temporary folder<tspan fill="#666666" font-size="12">  ·  TLA+</tspan><title>15:49 Tue 8 Dec: New bugs found: 1 new bug: ExtractChart leaks a temporary folder</title></text>
+<text x="92" y="592" font-size="12" fill="#666666" text-anchor="end">15:52</text>
+<polygon points="112,581 119,588 112,595 105,588" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="592" font-size="13" fill="#191919">4 new bugs: 3 in the cluster cache (one cause), 1 in #7556<tspan fill="#666666" font-size="12">  ·  TLA+</tspan><title>15:52 Tue 8 Dec: New bugs found: 4 new bugs: 3 in the cluster cache (one cause), 1 in #7556</title></text>
+<text x="92" y="622" font-size="12" fill="#666666" text-anchor="end">15:52</text>
+<rect x="107" y="613" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="622" font-size="13" fill="#191919">Caches: #9622 cause, #7556 in part<title>15:52 Tue 8 Dec: Causes of reported bugs: Caches: #9622 cause, #7556 in part</title></text>
+<text x="92" y="652" font-size="12" fill="#666666" text-anchor="end">15:57</text>
+<rect x="107" y="643" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="652" font-size="13" fill="#191919">Sync hooks and auto-sync: 4 causes, 1 partial<tspan fill="#666666" font-size="12">  ·  #9830 #3837 #10679 #3846 #13429</tspan><title>15:57 Tue 8 Dec: Causes of reported bugs: Sync hooks and auto-sync: 4 causes, 1 partial</title></text>
+<text x="92" y="682" font-size="12" fill="#666666" text-anchor="end">16:01</text>
+<rect x="107" y="673" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="682" font-size="13" fill="#191919">Operation and refresh: 2 causes, 2 partial, 1 none<tspan fill="#666666" font-size="12">  ·  #27875 #17155 #23765 #21902</tspan><title>16:01 Tue 8 Dec: Causes of reported bugs: Operation and refresh: 2 causes, 2 partial, 1 none</title></text>
+<text x="92" y="712" font-size="12" fill="#666666" text-anchor="end">16:55</text>
+<polygon points="112,701 119,714 105,714" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="712" font-size="13" fill="#191919">Causes posted on 16 reported issues<title>16:55 Tue 8 Dec: On GitHub: Causes posted on 16 reported issues</title></text>
+<text x="92" y="742" font-size="12" fill="#666666" text-anchor="end">18:24</text>
+<circle cx="112" cy="738" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="742" font-size="13" fill="#191919">Scorecard on #31585<title>18:24 Tue 8 Dec: Milestone: Scorecard on #31585</title></text>
+<text x="92" y="772" font-size="12" fill="#666666" text-anchor="end">18:41</text>
+<circle cx="112" cy="768" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="772" font-size="13" fill="#191919">Focus: cluster cache. Second, deeper pass starts<title>18:41 Tue 8 Dec: Milestone: Focus: cluster cache. Second, deeper pass starts</title></text>
+<text x="92" y="802" font-size="12" fill="#666666" text-anchor="end">19:05</text>
+<polygon points="112,791 119,804 105,804" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="802" font-size="13" fill="#191919">Reply to crenshaw-dev on #31587: 3 bugs and the fix<title>19:05 Tue 8 Dec: On GitHub: Reply to crenshaw-dev on #31587: 3 bugs and the fix</title></text>
+<text x="92" y="832" font-size="12" fill="#666666" text-anchor="end">19:10</text>
+<circle cx="112" cy="828" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="832" font-size="13" fill="#191919">Focus: TLA+. Sharding and RollingSync groups start<title>19:10 Tue 8 Dec: Milestone: Focus: TLA+. Sharding and RollingSync groups start</title></text>
+<text x="92" y="862" font-size="12" fill="#666666" text-anchor="end">19:23</text>
+<polygon points="112,851 119,858 112,865 105,858" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="862" font-size="13" fill="#191919">3 new bugs in the cluster cache, second pass<tspan fill="#666666" font-size="12">  ·  TLA+</tspan><title>19:23 Tue 8 Dec: New bugs found: 3 new bugs in the cluster cache, second pass</title></text>
+<text x="92" y="892" font-size="12" fill="#666666" text-anchor="end">19:23</text>
+<rect x="107" y="883" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="892" font-size="13" fill="#191919">Cluster cache: #9339 and #29732 explained<tspan fill="#666666" font-size="12">  ·  TLA+</tspan><title>19:23 Tue 8 Dec: Causes of reported bugs: Cluster cache: #9339 and #29732 explained</title></text>
+<text x="92" y="922" font-size="12" fill="#666666" text-anchor="end">19:32</text>
+<rect x="107" y="913" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="922" font-size="13" fill="#191919">RollingSync and sync windows: 2 causes, 1 partial<tspan fill="#666666" font-size="12">  ·  #30914 #29307 #29840</tspan><title>19:32 Tue 8 Dec: Causes of reported bugs: RollingSync and sync windows: 2 causes, 1 partial</title></text>
+<text x="92" y="952" font-size="12" fill="#666666" text-anchor="end">19:32</text>
+<circle cx="112" cy="948" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="952" font-size="13" fill="#191919">Round 1 bug N4 no longer applies: master changed maxUpdate (#31563)<title>19:32 Tue 8 Dec: Milestone: Round 1 bug N4 no longer applies: master changed maxUpdate (#31563)</title></text>
+<text x="92" y="982" font-size="12" fill="#666666" text-anchor="end">19:58</text>
+<rect x="107" y="973" width="10" height="10" rx="2" fill="#00b894" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="982" font-size="13" fill="#191919">Sharding: 2 causes, 1 partial<tspan fill="#666666" font-size="12">  ·  #28558 #24515 #21181</tspan><title>19:58 Tue 8 Dec: Causes of reported bugs: Sharding: 2 causes, 1 partial</title></text>
+<text x="92" y="1012" font-size="12" fill="#666666" text-anchor="end">19:58</text>
+<circle cx="112" cy="1008" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="1012" font-size="13" fill="#191919">All TLA+ groups done: 23 of 31 tracked issues<tspan fill="#666666" font-size="12">  ·  8 wait for go2lean</tspan><title>19:58 Tue 8 Dec: Milestone: All TLA+ groups done: 23 of 31 tracked issues</title></text>
+<text x="92" y="1042" font-size="12" fill="#666666" text-anchor="end">20:07</text>
+<polygon points="112,1031 119,1044 105,1044" fill="#f2a600" stroke="#ffffff" stroke-width="2"/>
+<text x="130" y="1042" font-size="13" fill="#191919">Causes now on 22 reported issues. Scorecard updated<title>20:07 Tue 8 Dec: On GitHub: Causes now on 22 reported issues. Scorecard updated</title></text>
+</svg>
