@@ -196,9 +196,62 @@ Properties that hold in the model with the fix, and in the model of master when 
 
 - **Invalidate during a sync.** The properties hold in the model. `sync` holds `c.lock` and `Invalidate` needs it, so `Invalidate` waits for the end of the sync and then clears `syncTime`. The cache is never marked synced with old data by this step. The model treats `sync` as one atomic step, so it does not check what happens inside `sync` when a list fails. One failed list keeps the other watches running, and the error is kept for `ClusterRetryTimeout`. This is by design.
 - **Order across a UID change.** In the model, a delete and a create of the same key are two events in one log. They apply in order, when no stale event exists. The model has no UID. A UID change goes through the same code path (`onNodeUpdated`), so the bugs above also apply to it. This is not tested separately.
-- **Locks.** Not modelled. By reading: the lock order is `c.lock` then `syncStatus.lock`, and `getEventHandlers` takes `handlersLock` only to copy the list, so no lock order is inverted. One finding by reading, not confirmed by a test: in batch mode `recordEvent` sends on `e.eventMetaCh` with no lock (`watch_engine.go:431`). `invalidateEventMeta` sets this field to nil. A goroutine that is in `recordEvent` during `Invalidate` can send on a nil channel and wait for ever (a leaked goroutine), and the read of the field is a data race. Confidence: medium. A test with `-race` would confirm it.
+- **Locks.** Modelled in the second pass (see "Second pass" below). The suspicion about `eventMetaCh` is confirmed: `31587-batch-invalidate-nil-channel.md`.
 - **CRD and APIService events.** `startMissingWatches` is modelled only as `Sync` and `Stop`. The `apisMeta == nil` guard after `Invalidate` was checked by reading, and an existing test covers it.
-- **Not modelled:** more than one key, owner references and the indexes (the go2lean part of #31587), paging, RBAC, the two-level resource version of a real API server.
+- **Not modelled in the first pass** (done in the second pass, see below): more than one key, UIDs, owner references and the indexes, the locks, namespaces and permissions. Still not modelled: paging, the two-level resource version of a real API server.
+
+## Second pass: more keys, UIDs, indexes, locks, namespaces, and open bugs
+
+Branch `fv/cluster-cache-2`. Cache files as in commit `1b39fe956` of `master`. Models are in `docs/bugs/models/tla/cache/` (README there). Run: `hack/tla/check.sh docs/bugs/models/tla/cache`. Each config declares its expected result.
+
+| Model | What it covers | Configs |
+|---|---|---|
+| `ClusterCacheKeys.tla` | 2 keys, 2 UIDs, owner references, `parentUIDToChildren`, `onNodeUpdated` with a new UID (#30705), relist (`replaceResourceCache`), `stopWatching`, `Invalidate`, stale events | `KeysIndexHolds`, `KeysIndexAllSteps`, `KeysStaleDelete`, `KeysStaleDeleteUid`, `KeysStaleDeleteFixed`, `KeysAllFixed` |
+| `HierarchyWalk.tla` | `buildGraph`, `iterateChildrenV2`, `processNamespaceHierarchy`, `processCrossNamespaceChildren`, `iterateChildrenUsingIndex`, on all graphs of 3 keys (cycles, self-references, name-based references) | `WalkMaster`, `WalkMissesNameChildren`, `WalkMissesNameChildrenFixed` |
+| `ClusterCacheLocks.tla` | store lock (RWMutex with a waiting writer), live-state lock of the controller, list semaphore, batch channel, the two handlers that the controller registers | `LocksNoBatch`, `LocksBatchNilChannel`(+`Fixed`), `LocksHandlerReenters`, `LocksLiveLockHeldDuringCall`, `LocksHungList`(+`Timeout`) |
+| `ClusterCacheWatches.tla` | the watch of one kind in the namespaces of the cluster secret: sync, `startMissingWatches`, `stopWatching`, `Invalidate`, respectRBAC (`disabled`, `normal`, `strict`), 401, 403, 404, CRD that goes and comes back | `Watch*`, `Unauthorized401*`, `SyncFailsClosed`, `PermGrantedLater` |
+
+### Properties that hold
+
+- **The indexes.** `nsIndex` and `parentUIDToChildren` equal the value that the resources give after each event: with a delete and a create of the same name and a new UID, with owner references that change, with stale events, `Invalidate`, `stopWatching` and relist (TLC: 1.4 million states, `KeysIndexAllSteps`). A random test on the real code agrees: 40 seeds of 1,500 events (create, update, delete, new UID, owner references with and without UID, StatefulSet to PVC inferred references), `TestFV31587IndexesEqualValueFromResources`.
+- **The walk** calls the action one time for each resource, finds nothing that is not a descendant, finds the namespaced children of cluster-scoped parents (also through a cluster-scoped intermediate, #24379, #26408), and ends on every cycle and self-reference (`WalkMaster`: 110,592 graphs). One exception: `31587-cross-namespace-walk-misses-name-based-children.md`.
+- **The lock protocol has no deadlock**: store lock, live lock, list semaphore, handlers lock and batch channel, with the handlers of the controller (`LocksNoBatch`). The handler of the controller takes the live lock for reading only, and the controller releases `liveStateCache.lock` before it calls the cluster cache.
+- **UID change** (#30705): a delete and a create of the same name apply in order in one watch session. The only wrong result comes from a stale event (the bug of the first pass; `KeysStaleDeleteUid` shows it for a delete).
+- **A CRD that goes away and comes back** recovers (`WatchSharedCtxFixed`): the Added event runs `startMissingWatches`.
+
+### What the models refuted
+
+- The triage bot of #28928 says that `sync` holds a read lock and the watch goroutines wait for the write lock. This is not so: `sync` holds the **write** lock, and `RunAllAsync` waits for the workers, not for the watch goroutines. `LocksNoBatch` finds no cycle. The dump of #28928 (a sync that waits 966 minutes in `RunAllAsync`, watch goroutines that wait for `c.lock`) fits a sync **worker** that never returns: a list that never answers keeps a permit of the list semaphore, and the other workers wait for a permit (`LocksHungList` finds this deadlock). The REST client of the controller has `config.Timeout = 0` and `ARGOCD_K8S_SERVER_SIDE_TIMEOUT` is 0 by default (`pkg/apis/application/v1alpha1/types.go:4378`, `cluster_constants.go:66`), so nothing ends a list that does not answer. This is a possible cause only. The dump has no stack of a worker, so it is not confirmed. A deadline on each list ends the wait (`LocksHungListTimeout`).
+- An `Invalidate` during a sync does not leave a synced cache with old data (first pass, still true).
+- The lock order `c.lock` then `syncStatus.lock`, and `handlersLock` held only to copy the list: no inversion.
+- A send on a channel that `Invalidate` closed, when the goroutine already waits to send: the send panics and `watchEvents` recovers. Harmless.
+- #15464 and #14134 (`Watch failed ... context canceled` every 12 hours): not reproduced. With a fake watcher, a cancelled watch ends with no log line. The log line comes from the real HTTP watch in `client-go` (`retrywatcher.go`) when `sync` cancels the watches (the cache age goes to 0 at the same time, as #15464 reports). No data is wrong. Not confirmed.
+
+### Bugs found in the second pass
+
+| Bug | Severity | Test | File |
+|---|---|---|---|
+| Batch mode: `Invalidate` leaves a goroutine on a nil channel (two readers) | Low | `TestFV31587BatchInvalidateLeavesGoroutineOnNilChannel`, `TestFV31587BatchProcessEventsStartsOnNilChannel` | `31587-batch-invalidate-nil-channel.md` |
+| A "not found" answer to a watch removes the kind for good (#9339) | Medium | `TestFV9339WatchNotFoundRemovesKindForGood` | `9339-watch-not-found-removes-kind-for-good.md` |
+| `stopWatching` keeps the other namespaces (#29732, fix open in #29731) | Low | `TestFV29732StopWatchingKeepsOtherNamespaces` | `29732-stop-watching-keeps-other-namespaces.md` |
+| A 401 during a sync drops the kind (respectRBAC `normal`) | Medium | `TestFV31587UnauthorizedListDropsKindForTheWholeSync` | `31587-unauthorized-list-drops-kind-until-resync.md` |
+| The walk from a cluster-scoped parent misses name-based children | Low | `TestFV31587CrossNamespaceWalkMissesNameBasedChildren` | `31587-cross-namespace-walk-misses-name-based-children.md` |
+
+With all the fixes of the 6 files applied in order (this file, then the others), the 12 `fv` tests of the package pass, `go test ./pkg/cache/...` of gitops-engine passes, and the fixed configs find no error.
+
+### Design choices that the model explains (not bugs in the code)
+
+- **One failing kind fails the whole cluster** (#20828, 17 👍; #24709). With respectRBAC `disabled`, `sync` returns the first list error (`RunAllAsync`), so all the applications of the cluster show an error: for example a conversion webhook that is down, or a deleted namespace that stays in the `namespaces` list of the cluster secret and gives 403. `SyncFailsClosed.cfg` shows it (`SyncUsable` violated). It protects against a wrong live state (a kind that is missing from the cache would look deleted). Workarounds: `resource.exclusions` for the kind, respectRBAC `normal` for 403, or remove the namespace from the secret. A change needs a decision of the maintainers, so there is no fix here.
+- **respectRBAC `normal` drops a kind that is forbidden at the sync**, also if the permission comes later (`PermGrantedLater.cfg`), until the next full sync.
+
+### Limits
+
+- **The data race on `eventMetaCh` is not confirmed by the race detector.** This machine has no C compiler, so `go test -race` cannot run. The two hangs are confirmed by tests. The `-race` run is still to do (`TestFV31587BatchInvalidateDataRace`).
+- `HierarchyWalk.tla` takes the keys in a fixed order (Go ranges over maps in a random order), and the action always returns true. A prune (`action` returns false) can make the action run more than one time for a resource with two parents. The model does not cover this.
+- `ClusterCacheWatches.tla` has one kind, 2 namespaces, and runs a pass over all namespaces in one step. It does not model the details of a partial sync (workers in parallel). The prefix rule (namespaces before the first failing one are kept) is an approximation of `processApi`.
+- `ClusterCacheLocks.tla` models one pass of each thread, with a semaphore of 1 permit (the real default is 50). A hung list is an assumption (see above). The model does not look at the content of the handlers, only at the locks that they take.
+- The fixes are proposals. They were tested with the `fv` tests, the existing tests of `pkg/cache`, and the fixed configs. They are not in the Argo CD code.
+- The fix for the 401 and the fix for #9339 change behaviour. A maintainer must agree.
 
 ## Related issues
 

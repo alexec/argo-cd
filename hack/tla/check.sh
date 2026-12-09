@@ -67,10 +67,13 @@ for config in "${configs[@]}"; do
   out=$("$run" "$spec" "$config" 2>&1)
   secs=$(( $(date +%s) - start ))
   ok=false
-  if printf '%s\n' "$out" | grep -qF "$want"; then
+  # Use a pattern match, not "printf | grep -q": grep -q can end before printf
+  # has written all of a long trace, and pipefail then reports a failure.
+  if [[ $out == *"$want"* ]]; then
     ok=true
-    # TLC names the property that is violated in the line before the trace.
-    if [[ $expect == property\ * ]] && ! printf '%s\n' "$out" | grep -q "${expect#property }"; then
+    # TLC does not name a violated temporal property in its output, so check that
+    # the config lists the property that it expects to be violated.
+    if [[ $expect == property\ * ]] && ! grep -qE "^PROPERTY.*[[:space:]]${expect#property }([[:space:]]|\$)" "$config"; then
       ok=false
     fi
   fi
