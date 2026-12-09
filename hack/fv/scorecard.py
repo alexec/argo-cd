@@ -30,6 +30,7 @@ END = "<!-- scorecard:end -->"
 MAINTAINER = {"MEMBER", "OWNER", "COLLABORATOR"}
 OURS = {"alexec"}
 MARKER = "as part of #31585"
+WORK_START = "2026-12-07T00:00:00Z"  # count replies and PRs only after this when we did not comment
 TOOLS = ["TLA+", "go2lean", "reading"]
 
 
@@ -69,8 +70,8 @@ def facts(repo, number):
     issue = gh_json(f"repos/{repo}/issues/{number}")
     comments = gh_json(f"repos/{repo}/issues/{number}/comments?per_page=100", paginate=True)
     ours = [c for c in comments if c["user"]["login"] in OURS and MARKER in (c["body"] or "")]
-    since = ours[0]["created_at"] if ours else None
-    after = [c for c in comments if since and c["created_at"] > since and c["user"]["login"] not in OURS
+    since = ours[0]["created_at"] if ours else WORK_START
+    after = [c for c in comments if c["created_at"] > since and c["user"]["login"] not in OURS
              and not c["user"]["login"].endswith("[bot]")]
     maint = [c for c in after if c["author_association"] in MAINTAINER]
     reporter = [c for c in after if c["user"]["login"] == issue["user"]["login"]]
@@ -79,7 +80,7 @@ def facts(repo, number):
         if ev.get("event") != "cross-referenced":
             continue
         src = (ev.get("source") or {}).get("issue") or {}
-        if "pull_request" not in src or (since and ev["created_at"] < since):
+        if "pull_request" not in src or ev["created_at"] < since:
             continue
         merged = bool(src["pull_request"].get("merged_at"))
         prs[src["number"]] = "merged" if merged else src["state"]
