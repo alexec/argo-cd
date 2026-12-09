@@ -585,9 +585,7 @@
       "maintainer_replies": 0,
       "maintainer_last": null,
       "reporter_replies": 0,
-      "prs": {
-        "30749": "open"
-      }
+      "prs": {}
     },
     "21902": {
       "state": "open",
@@ -620,9 +618,7 @@
       "maintainer_replies": 0,
       "maintainer_last": null,
       "reporter_replies": 0,
-      "prs": {
-        "24531": "open"
-      }
+      "prs": {}
     },
     "27875": {
       "state": "open",
@@ -644,9 +640,7 @@
       "maintainer_replies": 0,
       "maintainer_last": null,
       "reporter_replies": 0,
-      "prs": {
-        "29846": "open"
-      }
+      "prs": {}
     },
     "30376": {
       "state": "open",
@@ -657,13 +651,7 @@
       "maintainer_replies": 0,
       "maintainer_last": null,
       "reporter_replies": 0,
-      "prs": {
-        "30440": "open",
-        "29875": "open",
-        "30945": "open",
-        "31287": "open",
-        "31408": "closed"
-      }
+      "prs": {}
     },
     "31587": {
       "state": "open",
